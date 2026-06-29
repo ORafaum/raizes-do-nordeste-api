@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENTE
+  ATENDENTE
+  ADMIN
+}
+
+enum CanalPedido {
+  APP
+  TOTEM
+  BALCAO
+}
+
+enum StatusPedido {
+  AGUARDANDO_PAGAMENTO
+  PAGO
+  EM_PREPARO
+  PRONTO
+  ENTREGUE
+  CANCELADO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  APROVADO
+  RECUSADO
+}
+
+model Usuario {
+  id    Int    @id @default(autoincrement())
+  nome  String
+  email String @unique
+  senha String
+  role  Role   @default(CLIENTE)
+
+  pedidos    Pedido[]
+  fidelidade Fidelidade?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Unidade {
+  id     Int    @id @default(autoincrement())
+  nome   String
+  cidade String
+
+  estoques Estoque[]
+  pedidos  Pedido[]
+}
+
+model Produto {
+  id        Int    @id @default(autoincrement())
+  nome      String
+  descricao String
+  preco     Float
+
+  estoques    Estoque[]
+  itensPedido ItemPedido[]
+}
+
+model Estoque {
+  id Int @id @default(autoincrement())
+
+  produtoId Int
+  unidadeId Int
+
+  quantidade Int
+
+  produto Produto @relation(fields: [produtoId], references: [id])
+  unidade Unidade @relation(fields: [unidadeId], references: [id])
+}
+
+model Pedido {
+  id Int @id @default(autoincrement())
+
+  clienteId Int
+  unidadeId Int
+
+  canalPedido CanalPedido
+  status      StatusPedido @default(AGUARDANDO_PAGAMENTO)
+
+  total Float
+
+  cliente Usuario @relation(fields: [clienteId], references: [id])
+  unidade Unidade @relation(fields: [unidadeId], references: [id])
+
+  itens     ItemPedido[]
+  pagamento Pagamento?
+
+  createdAt DateTime @default(now())
+}
+
+model ItemPedido {
+  id Int @id @default(autoincrement())
+
+  pedidoId  Int
+  produtoId Int
+
+  quantidade    Int
+  precoUnitario Float
+
+  pedido  Pedido  @relation(fields: [pedidoId], references: [id])
+  produto Produto @relation(fields: [produtoId], references: [id])
+}
+
+model Pagamento {
+  id Int @id @default(autoincrement())
+
+  pedidoId Int @unique
+
+  valor  Float
+  status StatusPagamento @default(PENDENTE)
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id])
+}
+
+model Fidelidade {
+  id Int @id @default(autoincrement())
+
+  usuarioId Int @unique
+
+  pontos Int @default(0)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+}
