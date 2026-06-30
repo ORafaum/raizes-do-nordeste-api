@@ -177,6 +177,7 @@ async function criarPedido(req, res) {
     }
 }
 
+
 async function listarPedidos(req, res) {
     const pedidos = await prisma.pedido.findMany({
         include: {
