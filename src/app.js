@@ -11,7 +11,6 @@ const pedidoRoutes = require("./routes/pedidoRoutes");
 const fidelidadeRoutes = require("./routes/fidelidadeRoutes");
 
 const app = express();
-
 app.use(express.json());
 
 app.use("/usuarios", usuarioRoutes);
